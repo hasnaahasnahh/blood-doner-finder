@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Page</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="user-container">
+
+  <h2>🩸 Blood Donation Portal</h2>
+
+  <!-- Register Section -->
+  <div class="card">
+    <h3>Register Donor</h3>
+
+    <input type="text" id="name" placeholder="Full Name">
+
+    <select id="blood">
+      <option value="">Select Blood Group</option>
+      <option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option>
+      <option>AB+</option><option>AB-</option>
+    </select>
+
+    <input type="text" id="location" placeholder="Location">
+
+    <input type="number" id="contact" placeholder="contact">
+
+
+    <select id="availability">
+      <option value="Available">Available</option>
+      <option value="Not Available">Not Available</option>
+    </select>
+
+    <button class="primary-btn" onclick="addDonor()">Register</button>
+  </div>
+
+  <!-- Search Section -->
+  <div class="card">
+    <h3>Search Donor</h3>
+
+    <div class="search-row">
+      <select id="searchBlood">
+        <option value="">Select Blood Group</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+      </select>
+
+      <button class="secondary-btn" onclick="searchDonor()">Search</button>
+    </div>
+
+    <div id="donorList" class="donor-results"></div>
+  </div>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDVP20RY6ekzVhrrwVwxSZHitOEGSsUJlU",
+  authDomain: "blood-donation-finding.firebaseapp",
+  projectId: "blood-donation-finding",
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+function addDonor(){
+  const name = document.getElementById("name").value;
+  const blood = document.getElementById("blood").value;
+  const location = document.getElementById("location").value;
+  const contact = document.getElementById("contact").value;
+  const availability = document.getElementById("availability").value;
+
+
+  if(!name || !blood || !location|| !contact){
+    alert("Please fill all fields!");
+    return;
+  }
+
+  db.collection("donors").add({
+    name, blood, location, contact, availability
+  }).then(()=>{
+    alert("Donor Registered Successfully!");
+    document.getElementById("name").value = "";
+    document.getElementById("location").value = "";
+    document.getElementById("contact").value = "";
+  });
+}
+
+function searchDonor(){
+  const searchBlood = document.getElementById("searchBlood").value;
+  const list = document.getElementById("donorList");
+  list.innerHTML = "";
+
+  db.collection("donors")
+    .where("blood", "==", searchBlood)
+    .where("availability", "==", "Available")
+    .get()
+    .then(snapshot => {
+
+      if(snapshot.empty){
+        list.innerHTML = "<p class='no-result'>No donor found</p>";
+      }
+
+      snapshot.forEach(doc=>{
+        const data = doc.data();
+        list.innerHTML += `
+          <div class="donor-card">
+            <h4>${data.name}</h4>
+            <p><strong>Blood:</strong> ${data.blood}</p>
+            <p><strong>Location:</strong> ${data.location}</p>
+            <p><strong>contact:</strong> ${data.contact}</p> 
+            <span class="status">${data.availability}</span>
+          </div>
+        `;
+      });
+    });
+}
+</script>
+
+</body>
+</html>
